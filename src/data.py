@@ -80,3 +80,14 @@ def time_split(train: pd.DataFrame, fraction: float = VALIDATION_FRACTION, embar
     """Chronological split into (fit, holdout) with an embargo gap before the holdout."""
     cut = int(len(train) * (1 - fraction))
     return train.iloc[: cut - embargo], train.iloc[cut:]
+
+
+def time_folds(n_rows: int, n_folds: int = 4, min_train_fraction: float = 0.5, embargo: int = EMBARGO_ROWS):
+    """Forward-chaining folds as (fit, validation) row slices.
+
+    The rows after `min_train_fraction` are cut into `n_folds` consecutive validation blocks.
+    Each block is predicted by a model fitted on everything before it, minus the embargo gap,
+    so every score is an out-of-time score like the one the test set will give.
+    """
+    edges = np.linspace(int(n_rows * min_train_fraction), n_rows, n_folds + 1).astype(int).tolist()
+    return [(slice(0, start - embargo), slice(start, stop)) for start, stop in zip(edges[:-1], edges[1:])]

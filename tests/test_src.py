@@ -9,10 +9,10 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.data import (  # noqa: E402
-    MARKET_COLS, TARGET, feature_columns, feature_matrix, load_test, load_train, time_split, x_columns,
+    MARKET_COLS, TARGET, feature_columns, feature_matrix, load_test, load_train, time_folds, time_split, x_columns,
 )
 from src.eda import adversarial_validation, minute_grid, redundant_pairs  # noqa: E402
-from src.models import BASELINES, ChunkedStandardScaler  # noqa: E402
+from src.models import BASELINES, ChunkedStandardScaler, cv_pearson  # noqa: E402
 from src.utils import pearson, write_submission  # noqa: E402
 
 
@@ -56,6 +56,12 @@ def main():
         score = pearson(val[TARGET], model.predict(val[feats]))
         expected_min = 0.0 if name == "constant_mean" else 0.5
         assert score >= expected_min, f"{name}: Pearson {score:.3f} below {expected_min}"
+
+    folds = time_folds(len(df), n_folds=3, embargo=100)
+    assert [v.stop - v.start for _, v in folds] == [833, 833, 834] and folds[-1][1].stop == len(df)
+    assert all(v.start - f.stop == 100 and f.start == 0 for f, v in folds), "each fold needs the embargo gap"
+    cv = cv_pearson(BASELINES["ridge"], matrix, df[TARGET].to_numpy(), folds)
+    assert len(cv) == 3 and min(cv) > 0.5, cv
 
     idx = pd.date_range("2023-03-01", periods=100, freq="min").delete([10, 11, 50])
     coverage, sizes = minute_grid(idx)

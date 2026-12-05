@@ -11,6 +11,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from sklearn.utils.validation import check_array
 
+from src.utils import pearson
+
 
 class ChunkedStandardScaler(StandardScaler):
     """StandardScaler fitted on column chunks.
@@ -65,3 +67,12 @@ BASELINES = {
         verbose=-1,
     ),
 }
+
+
+def cv_pearson(make_model, X, y, folds) -> list[float]:
+    """Pearson correlation of a freshly built model on each (fit, validation) fold."""
+    scores = []
+    for fit, val in folds:
+        model = make_model().fit(X[fit], y[fit])
+        scores.append(pearson(y[val], model.predict(X[val])))
+    return scores

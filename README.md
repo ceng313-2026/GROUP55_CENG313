@@ -16,7 +16,7 @@ Course project for CENG313 Introduction to Data Science, built on the Kaggle com
 | Assignment | Notebook | View |
 |---|---|---|
 | 1: EDA and baseline | [`assignment1_eda_baseline.ipynb`](assignment1_eda_baseline.ipynb) | [nbviewer](https://nbviewer.org/github/ceng313-2026/GROUP55_CENG313/blob/main/assignment1_eda_baseline.ipynb) · [Colab](https://colab.research.google.com/github/ceng313-2026/GROUP55_CENG313/blob/main/assignment1_eda_baseline.ipynb) |
-| 2: proposed solution | `assignment2_solution.ipynb` | due 30 December 2026 |
+| 2: proposed solution (in progress, due 30 December 2026) | [`assignment2_solution.ipynb`](assignment2_solution.ipynb) | [nbviewer](https://nbviewer.org/github/ceng313-2026/GROUP55_CENG313/blob/main/assignment2_solution.ipynb) · [Colab](https://colab.research.google.com/github/ceng313-2026/GROUP55_CENG313/blob/main/assignment2_solution.ipynb) |
 
 **Current Kaggle score** (late submissions, the competition is closed): best private score **0.04760** (ridge),
 best public score **0.05259** (LightGBM). Screenshot in [`submissions/`](submissions).
@@ -61,7 +61,17 @@ Kaggle submission and conclusion. Every plot is followed by a written interpreta
 
 ### Assignment 2: proposed solution (`assignment2_solution.ipynb`)
 
-Due 30 December 2026. It will build on the findings and baselines of Assignment 1.
+In progress, due 30 December 2026. The data is used in three layers so that the final comparison stays honest:
+
+- **Development set** (first 80% of the training period): every decision is made here with forward-chaining
+  cross-validation, four consecutive validation blocks, each predicted by a model fitted only on earlier rows, with a
+  one-day gap (`src.data.time_folds`, `src.models.cv_pearson`).
+- **Holdout** (last 20%): used once at the end, to compare the final solution with the Assignment 1 baselines on the
+  same rows.
+- **Kaggle test set**: late submission.
+
+Baselines under cross-validation (mean over four folds): ridge 0.0554, LightGBM 0.0949. The ranking is the reverse of
+the single holdout, which shows how noisy one period is.
 
 ## Results
 
@@ -102,7 +112,7 @@ The Kaggle CLI reads your credential from `~/.kaggle/kaggle.json` or `~/.kaggle/
 uv sync
 uv run kaggle competitions download -c drw-crypto-market-prediction -p data && unzip -o data/*.zip -d data
 uv run python tests/test_src.py
-uv run jupyter notebook assignment1_eda_baseline.ipynb
+uv run jupyter notebook assignment1_eda_baseline.ipynb   # or assignment2_solution.ipynb
 ```
 
 Reusable code lives in `src/`: `data.py` (memory-efficient loading, column groups, chronological split), `eda.py` (minute-grid
@@ -119,6 +129,7 @@ on synthetic data.
 | 2026-11-06 | Baselines added to the notebook, holdout evaluation, late submissions to Kaggle, results written up |
 | 2026-11-08 | Tested in Google Colab and reduced memory use: column-wise loading, row-first sampling, float64 Cholesky ridge |
 | 2026-11-11 | Notebook reorganized into the course structure, written interpretation after every plot, outlier analysis and preprocessing section added, `requirements.txt` |
+| 2026-12-05 | Assignment 2 started: forward-chaining cross-validation in `src`, baselines re-scored over four time periods |
 
 ## Kaggle submission history
 
