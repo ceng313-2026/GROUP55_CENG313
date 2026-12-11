@@ -70,8 +70,17 @@ In progress, due 30 December 2026. The data is used in three layers so that the 
   same rows.
 - **Kaggle test set**: late submission.
 
-Baselines under cross-validation (mean over four folds): ridge 0.0554, LightGBM 0.0949. The ranking is the reverse of
-the single holdout, which shows how noisy one period is.
+Every choice follows one rule (`src.utils.best_candidate`): the highest cross-validated mean among candidates whose
+worst fold is no worse than the current reference.
+
+| Step | ridge (mean of 4 folds) | LightGBM (mean of 4 folds) |
+|---|---|---|
+| Assignment 1 baselines | 0.0554 | 0.0949 |
+| Ridge penalty tuned (alpha 1 to 100,000) | 0.1185 | |
+| Drifting features removed (drift AUC above 0.75 for ridge, above 0.65 for LightGBM) | 0.1261 | 0.1205 |
+
+Still to come: redundant features and outlier treatment, LightGBM tuning, blending, the final holdout comparison and
+the Kaggle submission.
 
 ## Results
 
@@ -130,6 +139,7 @@ on synthetic data.
 | 2026-11-08 | Tested in Google Colab and reduced memory use: column-wise loading, row-first sampling, float64 Cholesky ridge |
 | 2026-11-11 | Notebook reorganized into the course structure, written interpretation after every plot, outlier analysis and preprocessing section added, `requirements.txt` |
 | 2026-12-05 | Assignment 2 started: forward-chaining cross-validation in `src`, baselines re-scored over four time periods |
+| 2026-12-11 | Ridge penalty tuned by cross-validation, per-feature drift score (`src.eda.drift_auc`), drifting features removed for both models |
 
 ## Kaggle submission history
 

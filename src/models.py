@@ -37,8 +37,8 @@ class ChunkedStandardScaler(StandardScaler):
         return self
 
 
-def ridge():
-    """Standardized features, ridge regression solved by Cholesky in float64.
+def ridge(alpha: float = 1.0):
+    """Standardized features, ridge regression with L2 penalty `alpha`, solved by Cholesky in float64.
 
     In float32 the Gram matrix of these highly collinear columns is not numerically positive
     definite, and scikit-learn then silently falls back to a full SVD that takes minutes and
@@ -47,7 +47,7 @@ def ridge():
     return make_pipeline(
         FunctionTransformer(np.asarray, kw_args={"dtype": np.float64}),
         ChunkedStandardScaler(copy=False),
-        Ridge(alpha=1.0, solver="cholesky", copy_X=False),
+        Ridge(alpha=alpha, solver="cholesky", copy_X=False),
     )
 
 

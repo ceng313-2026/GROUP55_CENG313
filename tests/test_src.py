@@ -11,9 +11,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.data import (  # noqa: E402
     MARKET_COLS, TARGET, feature_columns, feature_matrix, load_test, load_train, time_folds, time_split, x_columns,
 )
-from src.eda import adversarial_validation, minute_grid, redundant_pairs  # noqa: E402
-from src.models import BASELINES, ChunkedStandardScaler, cv_pearson  # noqa: E402
-from src.utils import pearson, write_submission  # noqa: E402
+from src.eda import adversarial_validation, drift_auc, minute_grid, redundant_pairs  # noqa: E402
+from src.models import BASELINES, ChunkedStandardScaler, cv_pearson, ridge  # noqa: E402
+from src.utils import best_candidate, cv_table, pearson, write_submission  # noqa: E402
 
 
 def make_frame(n=5000, seed=0):
@@ -75,6 +75,11 @@ def main():
     shifted["X2"] = shifted["X2"] + 5
     auc, importances, single = adversarial_validation(df, shifted, feats, n_sample=500)
     assert auc > 0.9 and single.index[0] == "X2"
+    assert drift_auc(df, shifted, feats, n_sample=500).equals(single)
+
+    table = cv_table({"base": [0.05, 0.04], "better": [0.09, 0.05], "risky": [0.30, 0.01]})
+    assert best_candidate(table, "base") == "better", "a higher mean with a collapsed fold must be rejected"
+    assert ridge(alpha=10.0)[-1].alpha == 10.0
 
     with tempfile.TemporaryDirectory() as d:
         sub = write_submission(val.index[:3], [0.0, 1.0, 2.0], os.path.join(d, "sub.csv"))

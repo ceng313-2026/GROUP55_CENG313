@@ -20,3 +20,19 @@ def write_submission(ids, predictions, path) -> pd.DataFrame:
 
 def memory_mb(df: pd.DataFrame) -> float:
     return df.memory_usage(deep=True).sum() / 1024**2
+
+
+def cv_table(results: dict) -> pd.DataFrame:
+    """One row per candidate: its score on every fold, the mean and the worst fold."""
+    table = pd.DataFrame(results).T
+    table.columns = [f"fold {k}" for k in range(1, table.shape[1] + 1)]
+    return table.assign(mean=table.mean(axis=1), worst=table.min(axis=1))
+
+
+def best_candidate(table: pd.DataFrame, reference):
+    """The candidate with the highest mean among those whose worst fold is no worse than the reference's.
+
+    A higher average bought by collapsing in one period is not accepted.
+    """
+    safe = table[table["worst"] >= table.loc[reference, "worst"]]
+    return safe["mean"].idxmax()
