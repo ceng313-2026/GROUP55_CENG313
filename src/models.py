@@ -37,18 +37,19 @@ class ChunkedStandardScaler(StandardScaler):
         return self
 
 
-def ridge(alpha: float = 1.0):
+def ridge(alpha: float = 1.0, clip: float | None = None):
     """Standardized features, ridge regression with L2 penalty `alpha`, solved by Cholesky in float64.
+
+    With `clip`, standardized values are limited to +-clip standard deviations before the fit.
 
     In float32 the Gram matrix of these highly collinear columns is not numerically positive
     definite, and scikit-learn then silently falls back to a full SVD that takes minutes and
     over 10 GB. The float64 cast is a private copy, so the scaler and ridge work on it in place.
     """
-    return make_pipeline(
-        FunctionTransformer(np.asarray, kw_args={"dtype": np.float64}),
-        ChunkedStandardScaler(copy=False),
-        Ridge(alpha=alpha, solver="cholesky", copy_X=False),
-    )
+    steps = [FunctionTransformer(np.asarray, kw_args={"dtype": np.float64}), ChunkedStandardScaler(copy=False)]
+    if clip is not None:
+        steps.append(FunctionTransformer(np.clip, kw_args={"a_min": -clip, "a_max": clip}))
+    return make_pipeline(*steps, Ridge(alpha=alpha, solver="cholesky", copy_X=False))
 
 
 BASELINES = {

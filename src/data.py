@@ -91,3 +91,22 @@ def time_folds(n_rows: int, n_folds: int = 4, min_train_fraction: float = 0.5, e
     """
     edges = np.linspace(int(n_rows * min_train_fraction), n_rows, n_folds + 1).astype(int).tolist()
     return [(slice(0, start - embargo), slice(start, stop)) for start, stop in zip(edges[:-1], edges[1:])]
+
+
+def prune_correlated(X: np.ndarray, threshold: float, priority, n_sample: int = 50_000, random_state: int = 0) -> np.ndarray:
+    """Column indices that remain after dropping near-duplicate columns.
+
+    Columns are visited in ascending `priority`. A column is kept only if its absolute
+    correlation with every column kept so far is below `threshold`, so of two near-duplicates
+    the one with the lower priority value survives. Correlations are estimated on a row sample.
+    Uses feature values only, never the label.
+    """
+    if threshold >= 1:
+        return np.arange(X.shape[1])
+    rows = np.sort(np.random.default_rng(random_state).choice(len(X), min(n_sample, len(X)), replace=False))
+    corr = np.abs(np.nan_to_num(np.corrcoef(X[rows].T.astype(np.float64))))
+    kept = []
+    for j in np.argsort(priority, kind="stable"):
+        if not kept or corr[j, kept].max() < threshold:
+            kept.append(j)
+    return np.sort(kept)

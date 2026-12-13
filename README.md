@@ -78,9 +78,10 @@ worst fold is no worse than the current reference.
 | Assignment 1 baselines | 0.0554 | 0.0949 |
 | Ridge penalty tuned (alpha 1 to 100,000) | 0.1185 | |
 | Drifting features removed (drift AUC above 0.75 for ridge, above 0.65 for LightGBM) | 0.1261 | 0.1205 |
+| Near-duplicate features pruned for ridge (765 to 408 features), penalty raised to 300,000 | 0.1423 | |
+| Outlier clipping for ridge | not adopted, it lowered the score | |
 
-Still to come: redundant features and outlier treatment, LightGBM tuning, blending, the final holdout comparison and
-the Kaggle submission.
+Still to come: LightGBM tuning, blending, the final holdout comparison and the Kaggle submission.
 
 ## Results
 
@@ -140,6 +141,7 @@ on synthetic data.
 | 2026-11-11 | Notebook reorganized into the course structure, written interpretation after every plot, outlier analysis and preprocessing section added, `requirements.txt` |
 | 2026-12-05 | Assignment 2 started: forward-chaining cross-validation in `src`, baselines re-scored over four time periods |
 | 2026-12-11 | Ridge penalty tuned by cross-validation, per-feature drift score (`src.eda.drift_auc`), drifting features removed for both models |
+| 2026-12-13 | Near-duplicate features pruned for the linear model (`src.data.prune_correlated`), penalty re-tuned, outlier clipping tested and rejected |
 
 ## Kaggle submission history
 

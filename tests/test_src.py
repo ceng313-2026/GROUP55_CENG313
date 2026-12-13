@@ -9,7 +9,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.data import (  # noqa: E402
-    MARKET_COLS, TARGET, feature_columns, feature_matrix, load_test, load_train, time_folds, time_split, x_columns,
+    MARKET_COLS, TARGET, feature_columns, feature_matrix, load_test, load_train, prune_correlated, time_folds, time_split, x_columns,
 )
 from src.eda import adversarial_validation, drift_auc, minute_grid, redundant_pairs  # noqa: E402
 from src.models import BASELINES, ChunkedStandardScaler, cv_pearson, ridge  # noqa: E402
@@ -80,6 +80,14 @@ def main():
     table = cv_table({"base": [0.05, 0.04], "better": [0.09, 0.05], "risky": [0.30, 0.01]})
     assert best_candidate(table, "base") == "better", "a higher mean with a collapsed fold must be rejected"
     assert ridge(alpha=10.0)[-1].alpha == 10.0
+    spiky = matrix.copy()
+    spiky[0, 0] = 1e6
+    assert np.abs(ridge(clip=3.0)[:-1].fit_transform(spiky)).max() <= 3.0
+
+    dup = np.column_stack([matrix[:, 5], matrix[:, 6], matrix[:, 5] * 2 + 1])
+    assert prune_correlated(dup, 0.95, priority=[0, 1, 2]).tolist() == [0, 1]
+    assert prune_correlated(dup, 0.95, priority=[2, 1, 0]).tolist() == [1, 2], "priority decides which duplicate survives"
+    assert prune_correlated(dup, 1.0, priority=[0, 1, 2]).tolist() == [0, 1, 2]
 
     with tempfile.TemporaryDirectory() as d:
         sub = write_submission(val.index[:3], [0.0, 1.0, 2.0], os.path.join(d, "sub.csv"))
