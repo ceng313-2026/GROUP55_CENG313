@@ -80,8 +80,11 @@ worst fold is no worse than the current reference.
 | Drifting features removed (drift AUC above 0.75 for ridge, above 0.65 for LightGBM) | 0.1261 | 0.1205 |
 | Near-duplicate features pruned for ridge (765 to 408 features), penalty raised to 300,000 | 0.1423 | |
 | Outlier clipping for ridge | not adopted, it lowered the score | |
+| Early stopping for LightGBM | | not adopted, it stopped after 2 to 60 trees (0.0654) |
+| LightGBM with 300 trees, predictions averaged over 3 random seeds | | 0.1274 |
+| Stronger LightGBM regularization (`reg_lambda`, `subsample`) | | not adopted, the worst period got worse |
 
-Still to come: LightGBM tuning, blending, the final holdout comparison and the Kaggle submission.
+Still to come: blending the two models, the final holdout comparison and the Kaggle submission.
 
 ## Results
 
@@ -142,6 +145,7 @@ on synthetic data.
 | 2026-12-05 | Assignment 2 started: forward-chaining cross-validation in `src`, baselines re-scored over four time periods |
 | 2026-12-11 | Ridge penalty tuned by cross-validation, per-feature drift score (`src.eda.drift_auc`), drifting features removed for both models |
 | 2026-12-13 | Near-duplicate features pruned for the linear model (`src.data.prune_correlated`), penalty re-tuned, outlier clipping tested and rejected |
+| 2026-12-17 | LightGBM: early stopping tested and rejected, score per tree count (`src.models.cv_pearson_by_trees`), seed-to-seed spread measured, predictions averaged over seeds |
 
 ## Kaggle submission history
 

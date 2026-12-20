@@ -12,7 +12,7 @@ from src.data import (  # noqa: E402
     MARKET_COLS, TARGET, feature_columns, feature_matrix, load_test, load_train, prune_correlated, time_folds, time_split, x_columns,
 )
 from src.eda import adversarial_validation, drift_auc, minute_grid, redundant_pairs  # noqa: E402
-from src.models import BASELINES, ChunkedStandardScaler, cv_pearson, ridge  # noqa: E402
+from src.models import BASELINES, ChunkedStandardScaler, EarlyStoppedLGBM, cv_pearson, cv_pearson_by_trees, lightgbm, ridge  # noqa: E402
 from src.utils import best_candidate, cv_table, pearson, write_submission  # noqa: E402
 
 
@@ -62,6 +62,16 @@ def main():
     assert all(v.start - f.stop == 100 and f.start == 0 for f, v in folds), "each fold needs the embargo gap"
     cv = cv_pearson(BASELINES["ridge"], matrix, df[TARGET].to_numpy(), folds)
     assert len(cv) == 3 and min(cv) > 0.5, cv
+
+    target = df[TARGET].to_numpy()
+    by_trees = cv_pearson_by_trees(lambda: lightgbm(n_estimators=30), matrix, target, folds)
+    assert by_trees.shape == (3, 30)
+    assert np.allclose(by_trees[:, 9], cv_pearson(lambda: lightgbm(n_estimators=10), matrix, target, folds)), "column n - 1 must be the score with n trees"
+
+    noise = np.random.default_rng(1).normal(size=len(df))
+    stopped = EarlyStoppedLGBM(patience=5, embargo=100).fit(matrix, noise)
+    assert stopped.n_trees_ < 50, "a target without signal must stop long before the tree limit"
+    assert stopped.predict(matrix).shape == (len(df),)
 
     idx = pd.date_range("2023-03-01", periods=100, freq="min").delete([10, 11, 50])
     coverage, sizes = minute_grid(idx)
