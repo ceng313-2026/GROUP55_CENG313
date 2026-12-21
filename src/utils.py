@@ -12,6 +12,19 @@ def pearson(y_true, y_pred) -> float:
     return float(np.corrcoef(y_true, y_pred)[0, 1])
 
 
+def blend(first, second, weight: float) -> np.ndarray:
+    """`weight` of `first` plus `1 - weight` of `second`, each scaled to zero mean and unit spread first.
+
+    Models predict on different scales, so without the scaling the weight would mostly reflect
+    which model produces larger numbers. Only the predictions are used, never the true values.
+    """
+    def standardize(p):
+        p = np.asarray(p, dtype=np.float64)
+        return (p - p.mean()) / p.std()
+
+    return weight * standardize(first) + (1 - weight) * standardize(second)
+
+
 def write_submission(ids, predictions, path) -> pd.DataFrame:
     sub = pd.DataFrame({"ID": ids, "prediction": predictions})
     sub.to_csv(path, index=False)

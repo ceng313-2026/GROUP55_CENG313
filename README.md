@@ -18,8 +18,10 @@ Course project for CENG313 Introduction to Data Science, built on the Kaggle com
 | 1: EDA and baseline | [`assignment1_eda_baseline.ipynb`](assignment1_eda_baseline.ipynb) | [nbviewer](https://nbviewer.org/github/ceng313-2026/GROUP55_CENG313/blob/main/assignment1_eda_baseline.ipynb) · [Colab](https://colab.research.google.com/github/ceng313-2026/GROUP55_CENG313/blob/main/assignment1_eda_baseline.ipynb) |
 | 2: proposed solution (in progress, due 30 December 2026) | [`assignment2_solution.ipynb`](assignment2_solution.ipynb) | [nbviewer](https://nbviewer.org/github/ceng313-2026/GROUP55_CENG313/blob/main/assignment2_solution.ipynb) · [Colab](https://colab.research.google.com/github/ceng313-2026/GROUP55_CENG313/blob/main/assignment2_solution.ipynb) |
 
-**Current Kaggle score** (late submissions, the competition is closed): best private score **0.04760** (ridge),
-best public score **0.05259** (LightGBM). Screenshot in [`submissions/`](submissions).
+**Current Kaggle score** (late submissions, the competition is closed): the Assignment 2 blend scores **0.05555** private
+and **0.05446** public. The best single submission is the final ridge with **0.07481** private and **0.05484** public.
+The Assignment 1 baselines reached 0.04760 private (ridge) and 0.05259 public (LightGBM). Screenshots in
+[`submissions/`](submissions).
 
 ## Competition
 
@@ -84,7 +86,43 @@ worst fold is no worse than the current reference.
 | LightGBM with 300 trees, predictions averaged over 3 random seeds | | 0.1274 |
 | Stronger LightGBM regularization (`reg_lambda`, `subsample`) | | not adopted, the worst period got worse |
 
-Still to come: blending the two models, the final holdout comparison and the Kaggle submission.
+Blending the two models with equal weights after scaling (`src.utils.blend`) gives a cross-validated mean of **0.1576**
+with a worst fold of 0.0868, better than either model alone on both counts.
+
+**Final check on the untouched holdout** (models fitted on the development set, baselines scored on the same rows):
+
+| Model | Cross-validation mean | Holdout Pearson | Weakest of four holdout blocks |
+|---|---|---|---|
+| baseline ridge | 0.0554 | 0.0958 | 0.0191 |
+| baseline LightGBM | 0.0949 | 0.0536 | -0.0604 |
+| final ridge | 0.1423 | 0.0906 | 0.0053 |
+| final LightGBM | 0.1274 | 0.0771 | -0.0031 |
+| final blend | 0.1576 | 0.0928 | 0.0615 |
+
+On the holdout the final blend is clearly above the LightGBM baseline and level with the ridge baseline (0.0928 against
+0.0958, a gap far smaller than the variation between blocks of the same holdout). Cross-validation overstated the gain,
+because about fifty candidate settings were compared on the same four folds. What the holdout does confirm is that the
+blend is steadier: its weakest block scores 0.0615, where the baselines fall to 0.0191 and -0.0604. Nothing was changed
+after this check.
+
+**Kaggle test set** (late submissions of the same models refit on the full training set):
+
+| Model | Kaggle public | Kaggle private |
+|---|---|---|
+| baseline ridge | 0.02441 | 0.04760 |
+| baseline LightGBM | 0.05259 | 0.03384 |
+| final ridge | 0.05484 | 0.07481 |
+| final LightGBM | 0.04183 | 0.02288 |
+| final blend | 0.05446 | 0.05555 |
+
+The final blend is above both baselines on both parts of the test set, by a small margin on the public part and by 17%
+on the private part. The gain comes from the linear model: the final ridge more than doubles the baseline ridge on the
+public part and is 57% higher on the private part. The final LightGBM is below its baseline on both parts. The final
+ridge alone scores higher than the blend, but the blend was selected on the development set before any test score was
+seen, so it stays the final solution. Its public and private scores are nearly equal, while every single model differs
+between the two parts by a factor of 1.4 to 2.
+
+Still to come: the conclusion.
 
 ## Results
 
@@ -146,6 +184,7 @@ on synthetic data.
 | 2026-12-11 | Ridge penalty tuned by cross-validation, per-feature drift score (`src.eda.drift_auc`), drifting features removed for both models |
 | 2026-12-13 | Near-duplicate features pruned for the linear model (`src.data.prune_correlated`), penalty re-tuned, outlier clipping tested and rejected |
 | 2026-12-17 | LightGBM: early stopping tested and rejected, score per tree count (`src.models.cv_pearson_by_trees`), seed-to-seed spread measured, predictions averaged over seeds |
+| 2026-12-21 | Ridge and LightGBM blended (`src.utils.blend`), final comparison with the baselines on the untouched holdout, three late submissions to Kaggle and their scores recorded |
 
 ## Kaggle submission history
 
@@ -154,3 +193,6 @@ on synthetic data.
 | 2026-11-06 | `constant_mean.csv`, Assignment 1 baseline | 0.00000 | 0.00000 | Complete (after deadline) |
 | 2026-11-06 | `lightgbm.csv`, Assignment 1 baseline | 0.05259 | 0.03384 | Complete (after deadline) |
 | 2026-11-06 | `ridge.csv`, Assignment 1 baseline | 0.02441 | 0.04760 | Complete (after deadline) |
+| 2026-12-21 | `a2_ridge.csv`, final ridge | 0.05484 | 0.07481 | Complete (after deadline) |
+| 2026-12-21 | `a2_lightgbm.csv`, final LightGBM | 0.04183 | 0.02288 | Complete (after deadline) |
+| 2026-12-21 | `a2_blend.csv`, final blend | 0.05446 | 0.05555 | Complete (after deadline) |

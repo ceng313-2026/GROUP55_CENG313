@@ -13,7 +13,7 @@ from src.data import (  # noqa: E402
 )
 from src.eda import adversarial_validation, drift_auc, minute_grid, redundant_pairs  # noqa: E402
 from src.models import BASELINES, ChunkedStandardScaler, EarlyStoppedLGBM, cv_pearson, cv_pearson_by_trees, lightgbm, ridge  # noqa: E402
-from src.utils import best_candidate, cv_table, pearson, write_submission  # noqa: E402
+from src.utils import best_candidate, blend, cv_table, pearson, write_submission  # noqa: E402
 
 
 def make_frame(n=5000, seed=0):
@@ -89,6 +89,9 @@ def main():
 
     table = cv_table({"base": [0.05, 0.04], "better": [0.09, 0.05], "risky": [0.30, 0.01]})
     assert best_candidate(table, "base") == "better", "a higher mean with a collapsed fold must be rejected"
+    a, b = matrix[:, 0], matrix[:, 1]
+    assert np.allclose(blend(a, 1000 * b, 0.5), blend(a, b, 0.5)), "the scale of a model must not change its share"
+    assert abs(pearson(blend(a, b, 1.0), a) - 1.0) < 1e-9
     assert ridge(alpha=10.0)[-1].alpha == 10.0
     spiky = matrix.copy()
     spiky[0, 0] = 1e6
