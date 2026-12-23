@@ -170,7 +170,8 @@ uv run jupyter notebook assignment1_eda_baseline.ipynb   # or assignment2_soluti
 ```
 
 A full run of the Assignment 2 notebook fits about 190 models. On an 11-core laptop it takes 40 to 48 minutes and uses
-up to 12 GB of memory. On the two CPUs of a free Colab runtime it takes several hours.
+up to 12 GB of memory. On the two CPUs of a free Colab runtime the estimate is several hours, and memory there is close
+to the limit, so a local run is recommended. The committed notebook contains all outputs of a full local run.
 
 Reusable code lives in `src/`: `data.py` (memory-efficient loading, column groups, chronological split, forward-chaining
 folds, near-duplicate pruning), `eda.py` (minute-grid coverage, feature redundancy, adversarial validation, per-feature
